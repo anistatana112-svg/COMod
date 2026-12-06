@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "comod",
-  "version": "0.1.0",
+  "version": "${version}",
   "name": "COMod",
-  "description": "Experimental client crystal placement cooldown optimizer",
+  "description": "Removes the vanilla end-crystal item-use repeat cooldown.",
   "environment": "client",
   "mixins": ["comod.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": ">=0.18.4",
     "minecraft": "1.21.11",
     "java": ">=21"
   }

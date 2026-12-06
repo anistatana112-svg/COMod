@@ -1,36 +1,41 @@
 package com.comod;
 
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Original experimental mixin from COMod 0.1.0.
- *
- * WARNING: Uses intermediary names and reflection. This code has not been
- * validated against a real Minecraft 1.21.11/Fabric development environment.
- */
-@Mixin(targets = "net.minecraft.class_310", remap = false)
+/** Removes the vanilla right-click repeat delay for end crystals only. */
+@Mixin(MinecraftClient.class)
 public abstract class CrystalMixin {
-    @Shadow(remap = false) private int field_1752;
+    @Shadow private int itemUseCooldown;
+    @Shadow public ClientPlayerEntity player;
 
-    @Inject(method = "method_1583()V", at = @At("RETURN"), remap = false, require = 0)
-    private void comod$fastUse(CallbackInfo ci) {
-        try {
-            Object player = getClass().getField("field_1724").get(this);
-            if (player == null) return;
-            for (String hand : new String[]{"method_6047", "method_6079"}) {
-                Object stack = player.getClass().getMethod(hand).invoke(player);
-                Object item = stack.getClass().getMethod("method_7909").invoke(stack);
-                if (String.valueOf(item).contains("end_crystal")) {
-                    field_1752 = 0;
-                    return;
-                }
-            }
-        } catch (ReflectiveOperationException ignored) {
-            // Experimental implementation: no change when reflective lookup fails.
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void comod$resetBeforeInput(CallbackInfo ci) {
+        if (comod$holdingCrystal()) {
+            itemUseCooldown = 0;
         }
+    }
+
+    @Inject(method = "doItemUse", at = @At("RETURN"))
+    private void comod$resetAfterUse(CallbackInfo ci) {
+        if (comod$holdingCrystal()) {
+            itemUseCooldown = 0;
+        }
+    }
+
+    @Unique
+    private boolean comod$holdingCrystal() {
+        return player != null && (
+            player.getMainHandStack().isOf(Items.END_CRYSTAL)
+            || (player.getMainHandStack().isEmpty()
+                && player.getOffHandStack().isOf(Items.END_CRYSTAL))
+        );
     }
 }

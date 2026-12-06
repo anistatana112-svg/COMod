@@ -1,7 +1,7 @@
 {
-  "required": false,
+  "required": true,
   "package": "com.comod",
   "compatibilityLevel": "JAVA_21",
   "client": ["CrystalMixin"],
-  "injectors": {"defaultRequire": 0}
+  "injectors": {"defaultRequire": 1}
 }
