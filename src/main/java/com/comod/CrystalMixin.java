@@ -23,19 +23,11 @@ public abstract class CrystalMixin {
         }
     }
 
-    @Inject(method = "doItemUse", at = @At("RETURN"))
-    private void comod$resetAfterUse(CallbackInfo ci) {
-        if (comod$holdingCrystal()) {
-            itemUseCooldown = 0;
-        }
-    }
-
     @Unique
     private boolean comod$holdingCrystal() {
         return player != null && (
             player.getMainHandStack().isOf(Items.END_CRYSTAL)
-            || (player.getMainHandStack().isEmpty()
-                && player.getOffHandStack().isOf(Items.END_CRYSTAL))
+            || player.getOffHandStack().isOf(Items.END_CRYSTAL)
         );
     }
 }
