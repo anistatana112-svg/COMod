@@ -16,11 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Shortens held-use repeats only when aiming at a crystal base. */
 @Mixin(MinecraftClient.class)
 public abstract class CrystalMixin {
+    @Unique
+    private static final boolean comod$fastRepeat = Boolean.getBoolean("comod.fastRepeat");
+
     @Shadow private int itemUseCooldown;
     @Shadow public ClientPlayerEntity player;
 
     @Inject(method = "doItemUse", at = @At("RETURN"))
     private void comod$paceRepeat(CallbackInfo ci) {
+        if (!comod$fastRepeat) return;
         MinecraftClient client = (MinecraftClient) (Object) this;
         if (!comod$holdingCrystal() || client.world == null
                 || !(client.crosshairTarget instanceof BlockHitResult hit)
