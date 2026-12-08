@@ -3,7 +3,7 @@
   "id": "comod",
   "version": "${version}",
   "name": "COMod",
-  "description": "Removes the vanilla end-crystal item-use repeat cooldown.",
+  "description": "Allows a single faster replacement after an attacked end crystal disappears.",
   "environment": "client",
   "mixins": ["comod.mixins.json"],
   "depends": {
